@@ -1,0 +1,28 @@
+- name: Ensure compose directory exists
+  file: 
+    path: /home/ryan/compose_files
+    state: directory
+
+- name: Ensure plex config directory exists
+  file:
+    path: /home/ryan/appdata/plex/config
+    state: directory
+
+- name: Ensure plex trnascode directory exists
+  file:
+    path: /home/ryan/appdata/plex/transcode
+    state: directory
+
+- name: Compose down plex plex_stack
+  command: docker compose -f /home/ryan/compose_files/plex_stack.yml down
+  ignore_errors: true
+  
+- name: Copy docker compose
+  copy:
+    src: files/plex_stack.yml
+    dest: /home/ryan/compose_files/plex_stack.yml
+
+- name: Bring up plex plex_stack
+  command: docker compose -f /home/ryan/compose_files/plex_stack.yml up -d
+
+

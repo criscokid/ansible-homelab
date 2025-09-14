@@ -1,0 +1,8 @@
+---
+- name: Setup media server
+  hosts: media_servers
+  vars_files:
+    - secrets.yml
+
+  roles:
+    - { role: plex_stack, become: true}

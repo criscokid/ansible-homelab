@@ -1,0 +1,13 @@
+server {
+    listen 80;
+    server_name radarr.home.lan;
+
+    set $UPSTREAM_IP 192.168.1.122;
+    set $UPSTREAM_PORT 7878;
+
+    include /etc/nginx/snippets/proxy-defaults.conf;
+
+    location / {
+        proxy_pass http://$UPSTREAM_IP:$UPSTREAM_PORT;
+    }
+}

@@ -1,0 +1,8 @@
+media_servers:
+  hosts:
+    media-server.home.lan:
+      ansible_user: ryan
+reverse_proxy:
+  hosts:
+    reverse-proxy.home.lan:
+      ansible_user: root

@@ -1,0 +1,38 @@
+---
+- name: Setup reverse proxy
+  hosts: reverse_proxy
+
+  roles:
+    - { role: nginx }
+
+  tasks:
+    - name: Copy snippets
+      copy:
+        src: files/reverse_proxy/snippets/proxy-defaults.conf
+        dest: /etc/nginx/snippets/proxy-defaults.conf
+
+    - name: Copy snippets
+      copy:
+        src: "{{item}}"
+        dest: "/etc/nginx/sites-available"
+      with_fileglob:
+        "files/reverse_proxy/sites/*"
+
+    - name: Symlink sites
+      file:
+        src: "/etc/nginx/sites-available/{{item}}"
+        dest: "/etc/nginx/sites-enabled/{{item}}"
+        state: link
+      with_items:
+        - proxmox
+        - homeassistant
+        - radarr
+        - sonarr
+        - overseerr
+        - plex
+        - nzb
+
+    - name: Restart nginx
+      systemd:
+        name: nginx
+        state: restarted

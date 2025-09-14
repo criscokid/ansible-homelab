@@ -1,0 +1,150 @@
+---
+services:
+  plex:
+    container_name: plex
+    image: lscr.io/linuxserver/plex:latest
+    devices:
+      - /dev/dri/renderD128:/dev/dri/renderD128
+
+
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - VERSION=docker
+      - PLEX_CLAIM=claim-ij-e7ByRUNwJq3Ubqh5a
+      - NVIDIA_VISIBLE_DEVICES=all
+      - NVIDIA_DRIVER_CAPABILITIES=compute,video,utility
+      - ADVERTISE_IP="http://media-server.home.lan:32400"
+      - TZ=America/Chicago
+    ports:
+      - '32400:32400'
+      - '3005:3005'
+      - '8324:8324'
+      - '32469:32469'
+      - '1900:1900/udp'
+      - '32410:32410/udp'
+      - '32412:32412/udp'
+      - '32413:32413/udp'
+      - '32414:32414/udp'
+    volumes:
+      - /home/ryan/appdata/plex/config:/config
+      - /mnt/media:/media
+      - /home/ryan/appdata/plex/transcode:/transcode
+    restart: unless-stopped
+  sonarr:
+    image: linuxserver/sonarr:latest
+    container_name: sonarr
+    network_mode: "service:gluetun"
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=America/Chicago
+    volumes:
+      - /mnt/media/TVShows:/tvshows
+      - /home/ryan/appdata/sonarr/config:/config
+      - /mnt/media/downloads:/downloads
+    restart: unless-stopped
+  sonarr_anime:
+    image: linuxserver/sonarr:latest
+    container_name: sonarr_anime
+    network_mode: "service:gluetun"
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=America/Chicago
+    volumes:
+      - /mnt/media/Anime:/tvshows
+      - /home/ryan/appdata/sonarr_anime/config:/config
+      - /mnt/media/downloads:/downloads
+    restart: unless-stopped
+  radarr:
+    image: linuxserver/radarr:latest
+    container_name: radarr
+    network_mode: "service:gluetun"
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=America/Chicago
+    volumes:
+      - /mnt/media/Movies:/movies
+      - /home/ryan/appdata/radarr/config:/config
+      - /mnt/media/downloads:/downloads
+    restart: unless-stopped
+  gluetun:
+    image: qmcgaw/gluetun
+    container_name: gluetun
+    ports:
+      - 7878:7878 #radarr
+      - 8989:8989 #sonarr
+      - 8990:8990 #sonarr_anime
+      - 8080:8080 #sabnzbd
+      - 5076:5076 #nzbhyrda2
+      - 6767:6767 #bazarr
+    cap_add:
+      - NET_ADMIN
+    devices:
+      - /dev/net/tun:/dev/net/tun
+    environment:
+      - VPN_SERVICE_PROVIDER=mullvad
+      - VPN_TYPE=wireguard
+      - WIREGUARD_PRIVATE_KEY=YF62Lq7UlqDjkQ2NMr0BrJ2I9GYMbKQVY41D/MuHFV4=
+      - WIREGUARD_ADDRESS=10.73.208.180/32
+      - SERVER_CITIES=Amsterdam
+      - FIREWALL_OUTBOUND_SUBNETS=192.168.0.0/24
+    restart: unless-stopped
+  sabnzbd:
+    image: lscr.io/linuxserver/sabnzbd:latest
+    container_name: sabnzbd
+    network_mode: "service:gluetun"
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=America/Chicago
+    volumes:
+      - /home/ryan/appdata/prowlarr/config:/config
+      - /mnt/media/incomplete:/incomplete-downloads #optional
+      - /mnt/media/downloads:/downloads #optional      
+    restart: unless-stopped
+  nzbhydra2:
+    image: lscr.io/linuxserver/nzbhydra2:latest
+    container_name: nzbhydra2
+    network_mode: "service:gluetun"
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=America/Chicago
+    volumes:
+      - /home/ryan/appdata/nzbhydra2/config:/config
+      - /mnt/media/downloads:/downloads #optional
+    restart: unless-stopped
+  overseerr:
+    image: sctx/overseerr:latest
+    container_name: overseerr
+    environment:
+      - LOG_LEVEL=debug
+      - TZ=America\Chicago
+      - PORT=5055 #optional
+    ports:
+      - 5055:5055
+    volumes:
+      - /home/ryan/appdata/overseerr/config:/app/config
+    restart: unless-stopped
+  watchtower:
+    image: containrrr/watchtower
+    container_name: watchtower
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+  bazarr:
+    image: lscr.io/linuxserver/bazarr:latest
+    container_name: bazarr
+    network_mode: "service:gluetun"
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=America/Chicago
+    volumes:
+      - /home/ryan/appdata/bazarr/config:/config
+      - /mnt/media/Movies:/movies #optional
+      - /mnt/media/Anime:/tv #optional
+    restart: unless-stopped
+

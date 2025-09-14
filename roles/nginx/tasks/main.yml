@@ -1,0 +1,9 @@
+- name: Install nginx
+  apt:
+    name: nginx
+
+- name: Start nginx
+  systemd:
+      name: nginx
+      enabled: yes
+      state: started
